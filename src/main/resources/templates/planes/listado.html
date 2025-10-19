@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Planes | Fitness System</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    
+    <style>
+        .plan-card {
+            transition: transform 0.2s ease;
+        }
+        .plan-card:hover {
+            transform: translateY(-3px);
+        }
+        .actions-column {
+            min-width: 120px;
+        }
+    </style>
+</head>
+<body class="bg-light">
+
+    <!-- Barra de navegación -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-info">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="#">
+                <i class="bi bi-clipboard-check"></i> Gestión de Planes
+            </a>
+            <a th:href="@{/}" class="btn btn-outline-light">
+                <i class="bi bi-arrow-left"></i> Menú Principal
+            </a>
+        </div>
+    </nav>
+
+    <!-- Contenido principal -->
+    <div class="container py-4">
+        
+        <!-- Alertas -->
+        <div th:if="${exito}" class="alert alert-success alert-dismissible fade show">
+            <i class="bi bi-check-circle-fill"></i>
+            <span th:text="${exito}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        
+        <div th:if="${error}" class="alert alert-danger alert-dismissible fade show">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+            <span th:text="${error}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <!-- Encabezado con estadísticas -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <div class="row align-items-center">
+                            <div class="col-md-6">
+                                <h2 class="card-title text-info mb-0">
+                                    <i class="bi bi-clipboard-data"></i> Planes de Membresía
+                                </h2>
+                                <p class="text-muted mb-0">Administra los planes disponibles para los clientes</p>
+                            </div>
+                            <div class="col-md-6 text-end">
+                                <a th:href="@{/planes/nuevo}" class="btn btn-success">
+                                    <i class="bi bi-plus-circle"></i> Nuevo Plan
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tarjetas de estadísticas -->
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="card text-white bg-primary">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h4 th:text="${#lists.size(planes)}">0</h4>
+                                <p class="mb-0">Total Planes</p>
+                            </div>
+                            <i class="bi bi-clipboard display-6 opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-white bg-success">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h4 th:text="${#lists.size(planes.?[categoria == 'BASICO'])}">0</h4>
+                                <p class="mb-0">Plan Básico</p>
+                            </div>
+                            <i class="bi bi-star display-6 opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-white bg-warning">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h4 th:text="${#lists.size(planes.?[categoria == 'PREMIUM'])}">0</h4>
+                                <p class="mb-0">Plan Premium</p>
+                            </div>
+                            <i class="bi bi-star-fill display-6 opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-white bg-danger">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h4 th:text="${#lists.size(planes.?[categoria == 'VIP'])}">0</h4>
+                                <p class="mb-0">Plan VIP</p>
+                            </div>
+                            <i class="bi bi-gem display-6 opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabla de planes -->
+        <div class="card shadow">
+            <div class="card-header bg-white">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-list-ul"></i> Lista de Planes
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Nombre</th>
+                                <th>Categoría</th>
+                                <th>Duración</th>
+                                <th>Sesiones G/P</th>
+                                <th>Precio</th>
+                                <th>Configuración</th>
+                                <th class="actions-column">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="plan : ${planes}">
+                                <td>
+                                    <strong th:text="${plan.nombre}"></strong>
+                                </td>
+                                <td>
+                                    <span class="badge" 
+                                          th:classappend="${plan.categoria == 'BASICO'} ? 'bg-secondary' : 
+                                                         ${plan.categoria == 'PREMIUM'} ? 'bg-warning' : 
+                                                         ${plan.categoria == 'VIP'} ? 'bg-danger' : 'bg-info'"
+                                          th:text="${plan.categoria}">
+                                    </span>
+                                </td>
+                                <td th:text="${plan.duracionDias} + ' días'"></td>
+                                <td>
+                                    <small>
+                                        <span th:text="${plan.maxGrupalesMes} + 'G'"></span> / 
+                                        <span th:text="${plan.maxPersonalesMes} + 'P'"></span>
+                                    </small>
+                                </td>
+                                <td>
+                                    <strong class="text-success" 
+                                            th:text="'S/ ' + ${#numbers.formatDecimal(plan.precioSoles, 1, 2)}">
+                                    </strong>
+                                </td>
+                                <td>
+                                    <small class="text-muted">
+                                        Aviso: <span th:text="${plan.avisoDias} + 'd'"></span> | 
+                                        No-Show: <span th:text="${plan.noshowUmbral}"></span> | 
+                                        Bloqueo: <span th:text="${plan.bloqueoDias} + 'd'"></span>
+                                    </small>
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <a th:href="@{/planes/editar/{id}(id=${plan.idPlan})}" 
+                                           class="btn btn-outline-primary" title="Editar">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                        <form th:action="@{/planes/eliminar/{id}(id=${plan.idPlan})}" 
+                                              method="post" style="display: inline;" 
+                                              th:onsubmit="return confirm('¿Está seguro de eliminar el plan \'' + ${plan.nombre} + '\'?')">
+                                            <button type="submit" class="btn btn-outline-danger" title="Eliminar">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            
+                            <!-- Mensaje si no hay planes -->
+                            <tr th:if="${#lists.isEmpty(planes)}">
+                                <td colspan="7" class="text-center py-5">
+                                    <i class="bi bi-inbox display-1 text-muted"></i>
+                                    <h5 class="text-muted mt-3">No hay planes registrados</h5>
+                                    <p class="text-muted">Comienza creando tu primer plan de membresía</p>
+                                    <a th:href="@{/planes/nuevo}" class="btn btn-success">
+                                        <i class="bi bi-plus-circle"></i> Crear Primer Plan
+                                    </a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Pie de página -->
+    <footer class="bg-dark text-white text-center py-3 mt-5">
+        <small>&copy; 2025 Fitness System | Gestión de Planes</small>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

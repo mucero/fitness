@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <title th:text="${cliente.idCliente} != null ? 'Editar Cliente' : 'Nuevo Cliente'">Cliente</title>
+</head>
+<body>
+<h2 th:text="${cliente.idCliente} != null ? 'Editar Cliente' : 'Nuevo Cliente'">Cliente</h2>
+
+<form th:action="@{/clientes}" th:object="${cliente}" method="post">
+  <input type="hidden" th:field="*{idCliente}"/>
+
+  <label>Nombres</label>
+  <input type="text" th:field="*{nombres}" required maxlength="80"/>
+  <div th:if="${#fields.hasErrors('nombres')}" th:errors="*{nombres}">Error</div>
+
+  <label>Apellidos</label>
+  <input type="text" th:field="*{apellidos}" required maxlength="80"/>
+  <div th:if="${#fields.hasErrors('apellidos')}" th:errors="*{apellidos}">Error</div>
+
+  <label>Tipo Doc</label>
+  <input type="text" th:field="*{docTipo}" maxlength="10"/>
+
+  <label>N° Doc</label>
+  <input type="text" th:field="*{docNumero}" maxlength="20"/>
+
+  <label>Email</label>
+  <input type="email" th:field="*{email}" required maxlength="120"/>
+  <div th:if="${#fields.hasErrors('email')}" th:errors="*{email}">Error</div>
+
+  <label>Teléfono</label>
+  <input type="text" th:field="*{telefono}" maxlength="30"/>
+
+  <label>Estado</label>
+  <select th:field="*{estado}">
+    <option value="ACTIVO">ACTIVO</option>
+    <option value="INACTIVO">INACTIVO</option>
+  </select>
+
+  <div style="margin-top:10px">
+    <button type="submit">Guardar</button>
+    <a th:href="@{/clientes}">Cancelar</a>
+  </div>
+</form>
+
+</body>
+</html>
